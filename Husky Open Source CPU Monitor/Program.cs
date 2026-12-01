@@ -1,74 +1,106 @@
-﻿namespace Husky_Open_Source_CPU_Monitor
+﻿using HidSharp;
+using Husky_Open_Source_CPU_Monitor.Services;
+
+namespace Husky_Open_Source_CPU_Monitor
 {
-    using HidSharp;
-
-    namespace Husky_Open_Source_CPU_Monitor
+    internal class Program
     {
-        internal class Program
-        {
-            private const int VendorId = 0xAA88;
-            private const int ProductId = 0x8666;
+        private const int VendorId = 0xAA88;
+        private const int ProductId = 0x8666;
 
-            static void Main(string[] args)
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Husky Open Source CPU Monitor");
+            Console.WriteLine("Version 0.0.5");
+            Console.WriteLine();
+
+            var device = DeviceList.Local
+                .GetHidDevices(VendorId, ProductId)
+                .FirstOrDefault();
+
+            if (device == null)
             {
-                Console.WriteLine("Husky Open Source CPU Monitor");
-                Console.WriteLine("Version 0.0.3");
+                Console.WriteLine("Device not found.");
+                return;
+            }
+
+            int reportLength = device.GetMaxOutputReportLength();
+
+            if (reportLength != 11)
+            {
+                Console.WriteLine("Unexpected report length.");
+                return;
+            }
+
+            if (!device.TryOpen(out HidStream stream))
+            {
+                Console.WriteLine("Failed to open device.");
+                return;
+            }
+
+            using (stream)
+            using (var temperatureService = new TemperatureService())
+            {
+                Console.WriteLine("Husky Glacier connected!");
+                Console.WriteLine("Monitoring CPU temperature...");
+                Console.WriteLine("Press Ctrl+C to stop.");
                 Console.WriteLine();
 
-                var device = DeviceList.Local
-                    .GetHidDevices(VendorId, ProductId)
-                    .FirstOrDefault();
+                byte[] buffer = new byte[reportLength];
 
-                if (device == null)
+                buffer[0] = 0x00;
+
+                try
                 {
-                    Console.WriteLine("Device not found.");
-                    return;
-                }
+                    stream.WriteTimeout = 3000;
 
-                Console.WriteLine("Device found!");
+                    int cycle = 0;
 
-                int reportLength = device.GetMaxOutputReportLength();
-
-                if (reportLength != 11)
-                {
-                    Console.WriteLine("Unexpected report length.");
-                    return;
-                }
-
-                if (!device.TryOpen(out HidStream stream))
-                {
-                    Console.WriteLine("Failed to open device.");
-                    return;
-                }
-
-                using (stream)
-                {
-                    try
+                    while (true)
                     {
-                        Console.WriteLine("Device connected!");
+                        cycle++;
 
-                        byte[] buffer = new byte[reportLength];
+                        Console.WriteLine($"\n--- Cycle {cycle} ---");
 
-                        buffer[0] = 0x00;
-                        buffer[1] = 55;
+                        Console.WriteLine("[1] Reading CPU temperature...");
 
-                        for (int i = 0; i < 10; i++)
+                        float? temperature =
+                            temperatureService.GetCpuTemperature();
+
+                        Console.WriteLine("[2] Temperature reading completed.");
+
+                        if (temperature.HasValue)
                         {
-                            stream.Write(buffer);
-
-                            Console.WriteLine(
-                                $"[{i + 1}/10] Test value sent: 55 C"
+                            byte displayTemperature = (byte)Math.Clamp(
+                                Math.Round(temperature.Value), 0, 99
                             );
 
-                            Thread.Sleep(1000);
+                            buffer[1] = displayTemperature;
+
+                            Console.WriteLine("[3] Writing HID report...");
+
+                            stream.Write(buffer);
+
+                            Console.WriteLine("[4] HID report sent successfully.");
+
+                            Console.WriteLine(
+                                $"CPU: {temperature.Value:F1} C | " +
+                                $"Display: {displayTemperature} C"
+                            );
+                        }
+                        else
+                        {
+                            Console.WriteLine("Temperature unavailable.");
                         }
 
-                        Console.WriteLine("Display test completed.");
+                        Console.WriteLine("[5] Waiting for next cycle...");
+
+                        Thread.Sleep(1000);
                     }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"Error: {ex.Message}");
-                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.ToString());
                 }
             }
         }
