@@ -1,10 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using ThermoLink.Interfaces;
 
-namespace HuskyCpuMonitor.Services
+namespace ThermoLink.Services
 {
     internal class MonitorService
     {
+        private readonly TemperatureService _temperatureService;
+        private readonly ICoolerDisplay _cooler;
+
+        public MonitorService(
+            TemperatureService temperatureService,
+            ICoolerDisplay cooler)
+        {
+            _temperatureService = temperatureService;
+            _cooler = cooler;
+        }
+
+        public void Run(CancellationToken cancellationToken)
+        {
+            Console.WriteLine("Monitoring CPU temperature...");
+            Console.WriteLine("Press Ctrl+C to stop.");
+            Console.WriteLine();
+
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                float? temperature =
+                    _temperatureService.GetCpuTemperature();
+
+                if (temperature.HasValue)
+                {
+                    _cooler.SendTemperature(temperature.Value);
+
+                    Console.WriteLine(
+                        $"CPU: {temperature.Value:F1} C");
+                }
+                else
+                {
+                    Console.WriteLine(
+                        "Temperature unavailable.");
+                }
+
+                if (cancellationToken.WaitHandle.WaitOne(1000))
+                    break;
+            }
+        }
     }
 }

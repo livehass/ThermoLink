@@ -1,6 +1,6 @@
 ﻿using LibreHardwareMonitor.Hardware;
 
-namespace Husky_Open_Source_CPU_Monitor.Services
+namespace ThermoLink.Services
 {
     internal class TemperatureService : IDisposable
     {
