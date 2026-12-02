@@ -6,14 +6,21 @@ namespace ThermoLink.Devices
     internal class MingyanDisplay : ICoolerDisplay
     {
         private const int VendorId = 0xAA88;
-        private const int ProductId = 0x8666;
         private const int ReportLength = 11;
+
+        private readonly int _productId;
 
         private HidStream? _stream;
 
         private readonly byte[] _buffer = new byte[ReportLength];
 
-        public string DeviceName => "Mingyan Digital Display";
+        public MingyanDisplay(int productId = 0x8666)
+        {
+            _productId = productId;
+        }
+
+        public string DeviceName =>
+            $"Mingyan Digital Display (AA88:{_productId:X4})";
 
         public bool IsConnected => _stream != null;
 
@@ -23,7 +30,7 @@ namespace ThermoLink.Devices
                 return true;
 
             var devices = DeviceList.Local
-                .GetHidDevices(VendorId, ProductId);
+                .GetHidDevices(VendorId, _productId);
 
             foreach (var device in devices)
             {
