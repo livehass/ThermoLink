@@ -1,0 +1,25 @@
+<svg viewBox="0 0 320 85" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(8 10)">
+    <path d="M19 8 A10 10 0 0 1 39 8 L39 35 A17 17 0 1 1 19 35 Z"
+          fill="none" stroke="#38bdf8" stroke-width="4" />
+    <path d="M29 18 V44"
+          stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+    <circle cx="29" cy="49" r="7" fill="#38bdf8" />
+    <path d="M45 20 H54 L62 12 M45 31 H65 M45 42 H54 L62 50"
+          stroke="#38bdf8" fill="none" stroke-width="2.5" stroke-linecap="round" />
+    <circle cx="63" cy="11" r="3" fill="#38bdf8" />
+    <circle cx="66" cy="31" r="3" fill="#38bdf8" />
+    <circle cx="63" cy="51" r="3" fill="#38bdf8" />
+  </g>
+
+  <text x="87" y="48"
+        font-size="34"
+        font-weight="bold"
+        letter-spacing="-1.6"
+        fill="#f1f5f9">Thermo<tspan fill="#38bdf8">Link</tspan></text>
+
+  <text x="90" y="69"
+        font-size="9"
+        letter-spacing="2.4"
+        fill="#94a3b8">OPEN SOURCE HARDWARE MONITOR</text>
+</svg>
