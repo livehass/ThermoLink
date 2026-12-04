@@ -41,30 +41,56 @@ The project is under active development. The current development version is **0.
 - Graceful shutdown with `Ctrl+C`.
 - Automated tests with xUnit.
 
-## Hardware compatibility
+## Hardware Compatibility
 
-| Cooler | USB VID:PID | Status |
-| --- | --- | --- |
-| Husky Glacier | `AA88:8666` | Validated on physical hardware |
-| Rise Mode Aura Ice | `AA88:8666` | Candidate — not validated in ThermoLink |
-| Other Mingyan controllers | `AA88:8667` / `AA88:8668` | Experimental — opt-in only |
+ThermoLink targets digital CPU cooler displays based on compatible USB HID controllers. Only the Husky Glacier has been physically validated with ThermoLink. Other models below are candidates for community testing, not guaranteed compatible devices.
 
-The Husky Glacier was tested with an **AMD Ryzen 5 7600** using the `Core (Tctl/Tdie)` temperature sensor. Intel sensor selection is implemented but has not been validated on physical Intel hardware.
+| Preview | Cooler | USB VID:PID | Status |
+| :---: | --- | --- | --- |
+| <a href="https://www.magazineluiza.com.br/water-cooler-husky-glacier-iluminacao-argb-240mm-amd-e-intel-preto-hwt600pt/p/kd3989bk2c/in/waco/?seller_id=kabum"><img src="https://images3.kabum.com.br/produtos/fotos/593863/water-cooler-husky-glacier-iluminacao-argb-240mm-amd-e-intel-preto-hwt600pt_1778609645_gg.jpg" width="64" alt="Husky Glacier" /></a> | **Husky Glacier** | `AA88:8666` | 🟢 **Tested & Working** |
+| <img src="https://images.tcdn.com.br/img/img_prod/313499/water_cooler_rise_mode_aura_ice_argb_240mm_branco_rm_wai_02_argb_19644_3_88e49dfa8add0e8fe5d287861fd45cda.jpg" width="64" alt="Rise Mode Aura Ice White" /> | [Rise Mode Aura Ice White (240/360 mm)](https://www.risemode.com/water-cooler) | `AA88:8666` candidate | 🟡 Not Tested Yet |
+| <img src="https://images1.kabum.com.br/produtos/fotos/495961/water-cooler-rise-mode-aura-ice-black-argb-360mm-amd-intel-preto-rm-waib-06-argb_1713870860_gg.jpg" width="64" alt="Rise Mode Aura Ice Black" /> | [Rise Mode Aura Ice Black (240/360 mm)](https://www.risemode.com/water-cooler) | To verify | 🟡 Not Tested Yet |
+| <img src="https://media.pichau.com.br/media/catalog/product/cache/2f958555330323e505eba7ce930bdf27/m/c/mcr-mtc120-bk015.jpg" width="64" alt="Mancer Mystic G1 120 Black" /> | [Mancer Mystic G1 120 mm Black](https://www.pichau.com.br/water-cooler-mancer-mystic-g1-argb-120mm-preto-mcr-mtc120-bk01) | To verify | 🟡 Not Tested Yet |
+| <img src="https://media.pichau.com.br/media/catalog/product/cache/2f958555330323e505eba7ce930bdf27/m/c/mcr-mtc120-wh01.jpg" width="64" alt="Mancer Mystic G1 120 White" /> | [Mancer Mystic G1 120 mm White](https://www.pichau.com.br/water-cooler-mancer-mystic-g1-argb-120mm-branco-mcr-mtc120-wh01) | To verify | 🟡 Not Tested Yet |
+| <img src="https://static.doocacommerce.com.br/chipbyte/product/water-cooler-mancer-mystic-g1-preto-240mm-display-lcd-argb-mcr-mtc240-bk01-1763989792178_1000x1000%2Bfill_ffffff.jpg" width="64" alt="Mancer Mystic G1 240 Black" /> | [Mancer Mystic G1 240 mm Black](https://www.pichau.com.br/water-cooler-mancer-mystic-g1-argb-240mm-preto-mcr-mtc240-bk01) | To verify | 🟡 Not Tested Yet |
+| <img src="https://media.pichau.com.br/media/catalog/product/cache/2f958555330323e505eba7ce930bdf27/m/c/mcr-mtc240-wh0115.jpg" width="64" alt="Mancer Mystic G1 240 White" /> | [Mancer Mystic G1 240 mm White](https://www.pichau.com.br/water-cooler-mancer-mystic-g1-argb-240mm-branco-mcr-mtc240-wh01) | To verify | 🟡 Not Tested Yet |
+| <img src="https://media.pichau.com.br/media/catalog/product/cache/2f958555330323e505eba7ce930bdf27/m/c/mcr-mtc360-bk012.jpg" width="64" alt="Mancer Mystic G1 360 Black" /> | [Mancer Mystic G1 360 mm Black](https://www.pichau.com.br/water-cooler-mancer-mystic-g1-argb-360mm-preto-mcr-mtc360-bk01) | To verify | 🟡 Not Tested Yet |
+| <img src="https://media.pichau.com.br/media/catalog/product/cache/2f958555330323e505eba7ce930bdf27/m/c/mcr-mtc360-wh01.jpg" width="64" alt="Mancer Mystic G1 360 White" /> | [Mancer Mystic G1 360 mm White](https://www.pichau.com.br/water-cooler-mancer-mystic-g1-argb-360mm-branco-mcr-mtc360-wh01) | To verify | 🟡 Not Tested Yet |
+| — | SuperFrame Digital OEM (model to be confirmed) | To verify | 🟡 Not Tested Yet |
+| — | Alseye Digital OEM (model to be confirmed) | To verify | 🟡 Not Tested Yet |
 
-Different commercial coolers may expose identical USB descriptors. ThermoLink therefore distinguishes controller detection from commercial model identification and allows users to select a model manually.
+### USB Controller Support
+
+| USB VID:PID | Status |
+| --- | --- |
+| `AA88:8666` | 🟢 Validated on Husky Glacier |
+| `AA88:8667` | 🟠 Experimental — opt-in only |
+| `AA88:8668` | 🟠 Experimental — opt-in only |
+
+The Husky Glacier was tested on an AMD Ryzen 5 7600 using the `Core (Tctl/Tdie)` sensor. Intel sensor selection is implemented but has not been validated on physical Intel hardware.
+
+> **Important:** Similar display appearance does not establish protocol compatibility. Commercial models may share USB identifiers, and different revisions of the same model may use different controllers. Product photos are illustrative. A model listed here is not necessarily available as a selectable profile in the application.
 
 ### Verified USB protocol
 
 | Property | Value |
 | --- | --- |
-| Controller | Mingyan Technology (firmware descriptor) |
+| Controller manufacturer descriptor | `铭研科技` (Mingyan Technology) |
+| USB product descriptor | `温度显示HID设备` (Temperature Display HID Device) |
 | Transport | USB HID |
 | Vendor ID | `0xAA88` |
 | Product ID | `0x8666` |
 | USB revision | `1.0` |
 | Output report length | 11 bytes |
 
-The validated report uses byte 0 as report ID (`0x00`), byte 1 as the rounded CPU temperature (clamped to 0–99), and zeros in the remaining bytes. This protocol has been validated on the Husky Glacier only.
+The validated output report uses byte 0 as the report ID (`0x00`), byte 1 as the rounded CPU temperature (clamped to 0–99), and zeros in the remaining bytes. This report has been physically validated on the Husky Glacier only.
+
+### Help expand compatibility
+
+If you own a listed or similar digital cooler, please [open a hardware compatibility issue](https://github.com/livehass/ThermoLink/issues/new) with the exact commercial model, USB VID/PID, USB descriptors, output report length and observed display behavior. Please do not report untested models as working.
+
+Related protocol research: [Vizzor](https://github.com/thegodKoDDa/vizzor), [cpu-cooler-rs](https://github.com/martiniano/cpu-cooler-rs) and [cpu-cooler](https://github.com/martiniano/cpu-cooler). Product images link to or originate from the respective retailers; they do not establish USB compatibility.
+
 
 ## Getting started
 
