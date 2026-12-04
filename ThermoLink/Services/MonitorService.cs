@@ -1,33 +1,32 @@
 ﻿using ThermoLink.Interfaces;
 using ThermoLink.Models;
+using Serilog;
 
 namespace ThermoLink.Services
 {
     internal class MonitorService
     {
-        private const int UpdateInterval = 1000;
-        private const int ReconnectInterval = 3000;
+        private readonly AppSettings _settings;
 
         private readonly TemperatureService _temperatureService;
         private readonly DeviceManager _deviceManager;
         private readonly bool _includeExperimental;
 
-        private readonly string? _selectedModel;
         private ICoolerDisplay? _cooler;
 
         public ConnectionState State { get; private set; }
             = ConnectionState.Disconnected;
 
         public MonitorService(
-             TemperatureService temperatureService,
-             DeviceManager deviceManager,
-             bool includeExperimental = false,
-             string? selectedModel = null)
+            TemperatureService temperatureService,
+            DeviceManager deviceManager,
+            AppSettings settings,
+            bool includeExperimental = false)
         {
             _temperatureService = temperatureService;
             _deviceManager = deviceManager;
+            _settings = settings;
             _includeExperimental = includeExperimental;
-            _selectedModel = selectedModel;
         }
 
         public void Run(CancellationToken cancellationToken)
@@ -103,6 +102,10 @@ namespace ThermoLink.Services
 
                             Disconnect();
 
+                            Log.Warning(
+                                ex,
+                                "USB communication failed");
+
                             SetState(ConnectionState.Reconnecting);
 
                             if (cancellationToken.WaitHandle
@@ -165,11 +168,15 @@ namespace ThermoLink.Services
                 TimeoutException or
                 ObjectDisposedException or
                 UnauthorizedAccessException)
+
             {
                 Console.WriteLine(
                     $"Connection failed: {ex.Message}");
 
                 Disconnect();
+                Log.Warning(
+                    ex,
+                    "Device connection failed");
 
                 return false;
             }
@@ -252,8 +259,12 @@ namespace ThermoLink.Services
                 ObjectDisposedException or
                 UnauthorizedAccessException)
             {
+                
                 Console.WriteLine(
                     $"Device cleanup failed: {ex.Message}");
+                Log.Warning(
+                    ex,
+                    "Device cleanup failed");
             }
         }
 
@@ -262,10 +273,17 @@ namespace ThermoLink.Services
             if (State == state)
                 return;
 
+            var previousState = State;
+
             State = state;
 
             Console.WriteLine(
                 $"Connection state: {State}");
+
+            Log.Information(
+                "Connection state changed from {PreviousState} to {CurrentState}",
+                previousState,
+                State);
         }
     }
 }
