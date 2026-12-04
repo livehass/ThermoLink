@@ -8,11 +8,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<Version>0.0.10</Version>
 	</PropertyGroup>
-
-	<ItemGroup>
-	  <Compile Remove="Services\HidDeviceService.cs" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="HidSharp" Version="2.6.4" />

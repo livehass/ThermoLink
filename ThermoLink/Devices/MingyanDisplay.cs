@@ -1,5 +1,6 @@
 ﻿using HidSharp;
 using ThermoLink.Interfaces;
+using ThermoLink.Models;
 
 namespace ThermoLink.Devices
 {
@@ -14,13 +15,15 @@ namespace ThermoLink.Devices
 
         private readonly byte[] _buffer = new byte[ReportLength];
 
+        public DeviceInfo? Info { get; private set; }
+
         public MingyanDisplay(int productId = 0x8666)
         {
             _productId = productId;
         }
 
         public string DeviceName =>
-            $"Mingyan Digital Display (AA88:{_productId:X4})";
+            $"Mingyan HID Controller (AA88:{_productId:X4})";
 
         public bool IsConnected => _stream != null;
 
@@ -41,13 +44,41 @@ namespace ThermoLink.Devices
                     continue;
 
                 _stream = stream;
-
                 _stream.WriteTimeout = 3000;
+
+                Info = new DeviceInfo(
+                    VendorId: device.VendorID,
+                    ProductId: device.ProductID,
+                    ReleaseNumber: device.ReleaseNumber.ToString(),
+                    OutputReportLength: ReportLength,
+                    Manufacturer: ReadUsbString(
+                        device.GetManufacturer),
+                    ProductName: ReadUsbString(
+                        device.GetProductName)
+                );
 
                 return true;
             }
 
             return false;
+        }
+
+        private static string? ReadUsbString(
+            Func<string?> read)
+        {
+            try
+            {
+                return read();
+            }
+            catch (Exception ex) when (
+                ex is IOException or
+                TimeoutException or
+                UnauthorizedAccessException or
+                NotSupportedException or
+                ObjectDisposedException)
+            {
+                return null;
+            }
         }
 
         public void SendTemperature(float temperature)
@@ -78,6 +109,7 @@ namespace ThermoLink.Devices
             var stream = _stream;
 
             _stream = null;
+            Info = null;
 
             stream?.Dispose();
         }

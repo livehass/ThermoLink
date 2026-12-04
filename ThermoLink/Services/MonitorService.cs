@@ -12,19 +12,22 @@ namespace ThermoLink.Services
         private readonly DeviceManager _deviceManager;
         private readonly bool _includeExperimental;
 
+        private readonly string? _selectedModel;
         private ICoolerDisplay? _cooler;
 
         public ConnectionState State { get; private set; }
             = ConnectionState.Disconnected;
 
         public MonitorService(
-            TemperatureService temperatureService,
-            DeviceManager deviceManager,
-            bool includeExperimental = false)
+             TemperatureService temperatureService,
+             DeviceManager deviceManager,
+             bool includeExperimental = false,
+             string? selectedModel = null)
         {
             _temperatureService = temperatureService;
             _deviceManager = deviceManager;
             _includeExperimental = includeExperimental;
+            _selectedModel = selectedModel;
         }
 
         public void Run(CancellationToken cancellationToken)
@@ -151,7 +154,9 @@ namespace ThermoLink.Services
                 Console.WriteLine(
                     $"{_cooler.DeviceName} connected!");
 
-                SetState(ConnectionState.Connected);
+                    PrintDeviceInformation();
+
+                    SetState(ConnectionState.Connected);
 
                 return true;
             }
@@ -168,6 +173,68 @@ namespace ThermoLink.Services
 
                 return false;
             }
+        }
+
+        private void PrintDeviceInformation()
+        {
+            if (_cooler?.Info is not DeviceInfo info)
+                return;
+
+            var identification = DeviceIdentifier.Identify(
+                info,
+                _selectedModel);
+
+            var profile = identification.Profile;
+
+            Console.WriteLine();
+            Console.WriteLine("=== Device Information ===");
+
+            Console.WriteLine(
+                $"Cooler: {profile?.DisplayName ?? "Unknown model"}");
+
+            Console.WriteLine(
+                $"Identification: {identification.Source}");
+
+            Console.WriteLine(
+                $"Manufacturer: " +
+                DeviceIdentifier.GetManufacturerName(info));
+
+            Console.WriteLine(
+                $"USB Product: " +
+                DeviceIdentifier.GetProductName(info));
+
+            Console.WriteLine(
+                $"USB ID: {info.VendorId:X4}:{info.ProductId:X4}");
+
+            Console.WriteLine(
+                $"Revision: {info.ReleaseNumber}");
+
+            Console.WriteLine(
+                $"Report length: {info.OutputReportLength} bytes");
+
+            if (profile != null)
+            {
+                Console.WriteLine(
+                    $"Compatibility: " +
+                    (profile.IsValidated
+                        ? "Validated model"
+                        : "Unverified model"));
+            }
+            else
+            {
+                Console.WriteLine("Compatible profile candidates:");
+
+                foreach (var candidate in
+                    DeviceRegistry.GetCompatibleProfiles(info))
+                {
+                    Console.WriteLine(
+                        $"  - {candidate.DisplayName} " +
+                        $"(--model={candidate.Id})");
+                }
+            }
+
+            Console.WriteLine("==========================");
+            Console.WriteLine();
         }
 
         private void Disconnect()
