@@ -1,15 +1,16 @@
-﻿using ThermoLink.Devices;
+﻿using System.Security.Principal;
 using ThermoLink.Interfaces;
 using ThermoLink.Services;
-using System.Security.Principal;
 
 namespace ThermoLink
 {
     internal class Program
     {
         static int Main(string[] args)
-
         {
+            Console.WriteLine("ThermoLink");
+            Console.WriteLine("Version 0.0.7");
+            Console.WriteLine();
 
             using var identity = WindowsIdentity.GetCurrent();
 
@@ -18,18 +19,17 @@ namespace ThermoLink
             bool isAdmin = principal.IsInRole(
                 WindowsBuiltInRole.Administrator);
 
-            Console.WriteLine($"Running as administrator: {isAdmin}");
-
             if (!isAdmin)
             {
-                Console.WriteLine("Administrator privileges are required.");
+                Console.WriteLine(
+                    "Administrator privileges are required.");
+
                 return 1;
             }
 
-
-            Console.WriteLine("ThermoLink");
-            Console.WriteLine("Version 0.0.6");
-            Console.WriteLine();
+            bool experimental = args.Contains(
+                "--experimental",
+                StringComparer.OrdinalIgnoreCase);
 
             using var cancellation = new CancellationTokenSource();
 
@@ -43,17 +43,24 @@ namespace ThermoLink
 
             try
             {
-                using ICoolerDisplay cooler = new MingyanDisplay();
+                var deviceManager = new DeviceManager();
 
-                if (!cooler.Connect())
+                using ICoolerDisplay? cooler =
+                    deviceManager.ConnectFirst(experimental);
+
+                if (cooler == null)
                 {
-                    Console.WriteLine("Failed to connect to cooler.");
+                    Console.WriteLine(
+                        "No compatible cooler found.");
+
                     return 1;
                 }
 
-                Console.WriteLine($"{cooler.DeviceName} connected!");
+                Console.WriteLine(
+                    $"{cooler.DeviceName} connected!");
 
-                using var temperatureService = new TemperatureService();
+                using var temperatureService =
+                    new TemperatureService();
 
                 var monitorService = new MonitorService(
                     temperatureService,
@@ -61,13 +68,15 @@ namespace ThermoLink
 
                 monitorService.Run(cancellation.Token);
 
-                Console.WriteLine("ThermoLink stopped successfully.");
+                Console.WriteLine(
+                    "ThermoLink stopped successfully.");
 
                 return 0;
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.ToString());
+
                 return 1;
             }
             finally
