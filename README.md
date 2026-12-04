@@ -20,6 +20,14 @@
   <img src="https://img.shields.io/badge/development-v0.1.2-orange?style=flat-square" alt="Development version 0.1.2" />
 </p>
 
+
+<p align="center">
+  <a href="https://github.com/livehass/ThermoLink/releases">
+    <img src="https://img.shields.io/badge/Download-ThermoLink-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download ThermoLink" />
+  </a>
+</p>
+
+
 ## Overview
 
 **ThermoLink** is a Windows application written in C# and .NET 10 that reads real CPU temperatures and sends them to compatible digital cooler displays over USB HID.
