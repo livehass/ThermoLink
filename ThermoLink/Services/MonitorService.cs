@@ -11,6 +11,7 @@ namespace ThermoLink.Services
         private readonly TemperatureService _temperatureService;
         private readonly DeviceManager _deviceManager;
         private readonly bool _includeExperimental;
+        private readonly IProgress<MonitoringSnapshot>? _progress;
 
         private ICoolerDisplay? _cooler;
 
@@ -21,12 +22,14 @@ namespace ThermoLink.Services
             TemperatureService temperatureService,
             DeviceManager deviceManager,
             AppSettings settings,
-            bool includeExperimental = false)
+            bool includeExperimental = false,
+            IProgress<MonitoringSnapshot>? progress = null)
         {
             _temperatureService = temperatureService;
             _deviceManager = deviceManager;
             _settings = settings;
             _includeExperimental = includeExperimental;
+            _progress = progress;
         }
 
         public void Run(CancellationToken cancellationToken)
@@ -95,6 +98,8 @@ namespace ThermoLink.Services
 
                             Console.WriteLine(
                                 $"CPU: {temperature.Value:F1} C");
+
+                            PublishSnapshot(temperature);
                         }
                         catch (Exception ex) when (
                             ex is IOException or
@@ -124,6 +129,8 @@ namespace ThermoLink.Services
                     {
                         Console.WriteLine(
                             "Temperature unavailable.");
+
+                        PublishSnapshot();
                     }
 
                     if (cancellationToken.WaitHandle
@@ -189,6 +196,45 @@ namespace ThermoLink.Services
 
                 return false;
             }
+        }
+
+        private void PublishSnapshot(float? temperature = null)
+        {
+            if (_progress == null)
+                return;
+
+            string coolerName = "Not connected";
+
+            if (_cooler != null)
+            {
+                coolerName = "Unknown model";
+
+                if (_cooler.Info is DeviceInfo info)
+                {
+                    var identification =
+                        DeviceIdentifier.Identify(
+                            info,
+                            _settings.SelectedModel);
+
+                    coolerName =
+                        identification.Profile?.DisplayName
+                        ?? "Unknown model";
+                }
+            }
+
+            var snapshot = new MonitoringSnapshot(
+                Temperature: temperature,
+                Processor: temperature.HasValue
+                    ? _temperatureService.CpuName
+                    : null,
+                Sensor: temperature.HasValue
+                    ? _temperatureService.SelectedSensorName
+                    : null,
+                Cooler: coolerName,
+                State: State
+            );
+
+            _progress.Report(snapshot);
         }
 
         private void PrintDeviceInformation()
@@ -299,6 +345,8 @@ namespace ThermoLink.Services
                 "Connection state changed from {PreviousState} to {CurrentState}",
                 previousState,
                 State);
+
+            PublishSnapshot();
         }
     }
 }

@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<RootNamespace>ThermoLink.Desktop</RootNamespace>
+		<AssemblyName>ThermoLink.Desktop</AssemblyName>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<UseWindowsForms>true</UseWindowsForms>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<ApplicationIcon>Assets\thermolink.ico</ApplicationIcon>
+		<Version>0.2.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm"
+						  Version="8.4.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\ThermoLink\ThermoLink.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="Assets\thermolink-logo.png" />
+		<Resource Include="Assets\thermolink.ico" />
+	</ItemGroup>
+
+</Project>

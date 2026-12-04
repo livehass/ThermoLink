@@ -1,4 +1,4 @@
-﻿using ThermoLink.Models;
+using ThermoLink.Models;
 
 namespace ThermoLink.Services
 {
@@ -15,7 +15,6 @@ namespace ThermoLink.Services
                 OutputReportLength: 11,
                 IsValidated: true
             ),
-
             new DeviceProfile(
                 Id: "rise-mode-aura-ice",
                 Brand: "Rise Mode",
@@ -27,31 +26,26 @@ namespace ThermoLink.Services
             )
         };
 
+        public static IReadOnlyList<DeviceProfile> GetProfiles()
+            => Array.AsReadOnly(Profiles);
+
         public static DeviceProfile? FindById(string id)
         {
             return Profiles.FirstOrDefault(profile =>
-                profile.Id.Equals(
-                    id,
-                    StringComparison.OrdinalIgnoreCase));
+                profile.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
         }
 
-        public static DeviceProfile? FindByProductName(
-            DeviceInfo device)
+        public static DeviceProfile? FindByProductName(DeviceInfo device)
         {
             return Profiles.FirstOrDefault(profile =>
                 profile.Matches(device) &&
-                string.Equals(
-                    profile.DisplayName,
-                    device.ProductName?.Trim(),
+                string.Equals(profile.DisplayName, device.ProductName?.Trim(),
                     StringComparison.OrdinalIgnoreCase));
         }
 
-        public static IReadOnlyList<DeviceProfile>
-            GetCompatibleProfiles(DeviceInfo device)
+        public static IReadOnlyList<DeviceProfile> GetCompatibleProfiles(DeviceInfo device)
         {
-            return Profiles
-                .Where(profile => profile.Matches(device))
-                .ToList();
+            return Profiles.Where(profile => profile.Matches(device)).ToList();
         }
     }
 }

@@ -20,6 +20,7 @@
 
 	<ItemGroup>
 		<InternalsVisibleTo Include="ThermoLink.Tests" />
+		<InternalsVisibleTo Include="ThermoLink.Desktop" />
 	</ItemGroup>
 
 </Project>
