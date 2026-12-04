@@ -1,13 +1,13 @@
-﻿using ThermoLink.Interfaces;
-using ThermoLink.Models;
+﻿
 using Serilog;
+using ThermoLink.Interfaces;
+using ThermoLink.Models;
 
 namespace ThermoLink.Services
 {
     internal class MonitorService
     {
         private readonly AppSettings _settings;
-
         private readonly TemperatureService _temperatureService;
         private readonly DeviceManager _deviceManager;
         private readonly bool _includeExperimental;
@@ -49,7 +49,7 @@ namespace ThermoLink.Services
                             SetState(ConnectionState.Reconnecting);
 
                             if (cancellationToken.WaitHandle
-                                .WaitOne(ReconnectInterval))
+                                .WaitOne(_settings.ReconnectIntervalMs))
                                 break;
 
                             continue;
@@ -79,6 +79,11 @@ namespace ThermoLink.Services
                             Console.WriteLine(
                                 $"Selected sensor: {currentSensor}");
 
+                            Log.Information(
+                                "Processor: {Processor}; Sensor: {Sensor}",
+                                currentCpu,
+                                currentSensor);
+
                             lastSensor = currentSensor;
                             lastCpu = currentCpu;
                         }
@@ -100,16 +105,16 @@ namespace ThermoLink.Services
                             Console.WriteLine(
                                 $"USB communication failed: {ex.Message}");
 
-                            Disconnect();
-
                             Log.Warning(
                                 ex,
                                 "USB communication failed");
 
+                            Disconnect();
+
                             SetState(ConnectionState.Reconnecting);
 
                             if (cancellationToken.WaitHandle
-                                .WaitOne(ReconnectInterval))
+                                .WaitOne(_settings.ReconnectIntervalMs))
                                 break;
 
                             continue;
@@ -122,7 +127,7 @@ namespace ThermoLink.Services
                     }
 
                     if (cancellationToken.WaitHandle
-                        .WaitOne(UpdateInterval))
+                        .WaitOne(_settings.UpdateIntervalMs))
                         break;
                 }
             }
@@ -157,9 +162,13 @@ namespace ThermoLink.Services
                 Console.WriteLine(
                     $"{_cooler.DeviceName} connected!");
 
-                    PrintDeviceInformation();
+                Log.Information(
+                    "Device connected: {DeviceName}",
+                    _cooler.DeviceName);
 
-                    SetState(ConnectionState.Connected);
+                PrintDeviceInformation();
+
+                SetState(ConnectionState.Connected);
 
                 return true;
             }
@@ -168,15 +177,15 @@ namespace ThermoLink.Services
                 TimeoutException or
                 ObjectDisposedException or
                 UnauthorizedAccessException)
-
             {
                 Console.WriteLine(
                     $"Connection failed: {ex.Message}");
 
-                Disconnect();
                 Log.Warning(
                     ex,
                     "Device connection failed");
+
+                Disconnect();
 
                 return false;
             }
@@ -189,7 +198,7 @@ namespace ThermoLink.Services
 
             var identification = DeviceIdentifier.Identify(
                 info,
-                _selectedModel);
+                _settings.SelectedModel);
 
             var profile = identification.Profile;
 
@@ -240,6 +249,12 @@ namespace ThermoLink.Services
                 }
             }
 
+            Log.Information(
+                "Cooler profile: {Profile}; Identification: {Source}; USB ID: {UsbId}",
+                profile?.DisplayName ?? "Unknown model",
+                identification.Source,
+                $"{info.VendorId:X4}:{info.ProductId:X4}");
+
             Console.WriteLine("==========================");
             Console.WriteLine();
         }
@@ -259,9 +274,9 @@ namespace ThermoLink.Services
                 ObjectDisposedException or
                 UnauthorizedAccessException)
             {
-                
                 Console.WriteLine(
                     $"Device cleanup failed: {ex.Message}");
+
                 Log.Warning(
                     ex,
                     "Device cleanup failed");
