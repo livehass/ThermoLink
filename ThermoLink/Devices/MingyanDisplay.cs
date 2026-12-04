@@ -40,9 +40,9 @@ namespace ThermoLink.Devices
                 if (!device.TryOpen(out HidStream stream))
                     continue;
 
-                stream.WriteTimeout = 3000;
-
                 _stream = stream;
+
+                _stream.WriteTimeout = 3000;
 
                 return true;
             }
@@ -75,8 +75,11 @@ namespace ThermoLink.Devices
 
         public void Dispose()
         {
-            _stream?.Dispose();
+            var stream = _stream;
+
             _stream = null;
+
+            stream?.Dispose();
         }
     }
 }

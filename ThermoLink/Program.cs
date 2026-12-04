@@ -1,5 +1,4 @@
 ﻿using System.Security.Principal;
-using ThermoLink.Interfaces;
 using ThermoLink.Services;
 
 namespace ThermoLink
@@ -9,7 +8,7 @@ namespace ThermoLink
         static int Main(string[] args)
         {
             Console.WriteLine("ThermoLink");
-            Console.WriteLine("Version 0.0.8");
+            Console.WriteLine("Version 0.0.9");
             Console.WriteLine();
 
             using var identity = WindowsIdentity.GetCurrent();
@@ -31,7 +30,8 @@ namespace ThermoLink
                 "--experimental",
                 StringComparer.OrdinalIgnoreCase);
 
-            using var cancellation = new CancellationTokenSource();
+            using var cancellation =
+                new CancellationTokenSource();
 
             ConsoleCancelEventHandler cancelHandler = (_, e) =>
             {
@@ -45,26 +45,13 @@ namespace ThermoLink
             {
                 var deviceManager = new DeviceManager();
 
-                using ICoolerDisplay? cooler =
-                    deviceManager.ConnectFirst(experimental);
-
-                if (cooler == null)
-                {
-                    Console.WriteLine(
-                        "No compatible cooler found.");
-
-                    return 1;
-                }
-
-                Console.WriteLine(
-                    $"{cooler.DeviceName} connected!");
-
                 using var temperatureService =
                     new TemperatureService();
 
                 var monitorService = new MonitorService(
                     temperatureService,
-                    cooler);
+                    deviceManager,
+                    experimental);
 
                 monitorService.Run(cancellation.Token);
 
