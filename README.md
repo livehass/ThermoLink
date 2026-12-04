@@ -9,13 +9,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/livehass/ThermoLink/actions"><img src="https://img.shields.io/badge/CI-planned-lightgrey?style=flat-square&logo=githubactions&logoColor=white" alt="CI planned" /></a>
+  <a href="https://github.com/livehass/ThermoLink/actions/workflows/build.yml">
+  <img src="https://github.com/livehass/ThermoLink/actions/workflows/build.yml/badge.svg?branch=main" alt="Build and Test" />
+</a>
   <img src="https://img.shields.io/badge/tests-45%20passed%20locally-brightgreen?style=flat-square" alt="45 tests passed locally" />
   <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/C%23-language-239120?style=flat-square" alt="C sharp" />
   <img src="https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square" alt="Windows" />
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" alt="Apache 2.0 License" /></a>
-  <img src="https://img.shields.io/badge/development-v0.1.1-orange?style=flat-square" alt="Development version 0.1.1" />
+  <img src="https://img.shields.io/badge/development-v0.1.2-orange?style=flat-square" alt="Development version 0.1.2" />
 </p>
 
 ## Overview
