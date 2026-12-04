@@ -9,13 +9,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/livehass/ThermoLink/actions"><img src="https://img.shields.io/badge/CI-planned-lightgrey?style=flat-square&logo=githubactions&logoColor=white" alt="CI planned" /></a>
+  <a href="https://github.com/livehass/ThermoLink/actions/workflows/build.yml">
+  <img src="https://github.com/livehass/ThermoLink/actions/workflows/build.yml/badge.svg?branch=main" alt="Build and Test" />
+</a>
   <img src="https://img.shields.io/badge/tests-45%20passed%20locally-brightgreen?style=flat-square" alt="45 tests passed locally" />
   <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/C%23-language-239120?style=flat-square" alt="C sharp" />
   <img src="https://img.shields.io/badge/platform-Windows-0078D4?style=flat-square" alt="Windows" />
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" alt="Apache 2.0 License" /></a>
-  <img src="https://img.shields.io/badge/development-v0.1.1-orange?style=flat-square" alt="Development version 0.1.1" />
+  <img src="https://img.shields.io/badge/development-v0.1.2-orange?style=flat-square" alt="Development version 0.1.2" />
 </p>
 
 ## Overview
@@ -24,7 +26,7 @@
 
 Originally developed for the **Husky Glacier**, ThermoLink aims to provide a lightweight, open-source alternative to vendor utilities such as `SendTemp`, with an extensible architecture for additional display controllers.
 
-The project is under active development. The current development version is **0.1.1**.
+The project is under active development. The current development version is **0.1.2**.
 
 ## Features
 
@@ -185,7 +187,7 @@ To collect code coverage:
 dotnet test .\ThermoLink.slnx --collect:"XPlat Code Coverage"
 ```
 
-These tests do not require physical cooler hardware. The local pass rate is not a measurement of code coverage; physical USB communication and recovery still require dedicated validation. Continuous integration with GitHub Actions is planned.
+These tests do not require physical cooler hardware. The local pass rate is not a measurement of code coverage; physical USB communication and recovery still require dedicated validation. Continuous integration is implemented using GitHub Actions, with automated builds, tests and code coverage reports.
 
 ## Technology stack
 
@@ -218,7 +220,7 @@ These tests do not require physical cooler hardware. The local pass rate is not 
 - [x] USB metadata and commercial cooler profiles.
 - [x] Persistent configuration and structured logging.
 - [x] Automated core service tests with xUnit.
-- [ ] GitHub Actions continuous integration and code coverage reporting.
+- [x] GitHub Actions continuous integration and code coverage reporting.
 - [ ] Automated USB failure and reconnection tests.
 - [ ] WPF graphical interface with MVVM.
 - [ ] System tray integration and startup options.
