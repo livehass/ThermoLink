@@ -1,70 +1,204 @@
 ﻿using ThermoLink.Interfaces;
+using ThermoLink.Models;
 
 namespace ThermoLink.Services
 {
     internal class MonitorService
     {
+        private const int UpdateInterval = 1000;
+        private const int ReconnectInterval = 3000;
+
         private readonly TemperatureService _temperatureService;
-        private readonly ICoolerDisplay _cooler;
+        private readonly DeviceManager _deviceManager;
+        private readonly bool _includeExperimental;
+
+        private ICoolerDisplay? _cooler;
+
+        public ConnectionState State { get; private set; }
+            = ConnectionState.Disconnected;
 
         public MonitorService(
             TemperatureService temperatureService,
-            ICoolerDisplay cooler)
+            DeviceManager deviceManager,
+            bool includeExperimental = false)
         {
             _temperatureService = temperatureService;
-            _cooler = cooler;
+            _deviceManager = deviceManager;
+            _includeExperimental = includeExperimental;
         }
 
         public void Run(CancellationToken cancellationToken)
         {
-            Console.WriteLine("Monitoring CPU temperature...");
+            Console.WriteLine("Starting hardware monitoring...");
             Console.WriteLine("Press Ctrl+C to stop.");
             Console.WriteLine();
 
             string? lastSensor = null;
             string? lastCpu = null;
 
-            while (!cancellationToken.IsCancellationRequested)
+            try
             {
-                float? temperature =
-                    _temperatureService.GetCpuTemperature();
-
-                if (temperature.HasValue)
+                while (!cancellationToken.IsCancellationRequested)
                 {
-                    string? currentSensor =
-                        _temperatureService.SelectedSensorName;
-
-                    string? currentCpu =
-                        _temperatureService.CpuName;
-
-                    if (currentSensor != lastSensor ||
-                        currentCpu != lastCpu)
+                    if (_cooler == null)
                     {
-                        Console.WriteLine(
-                            $"Processor: {currentCpu}");
+                        if (!TryConnect())
+                        {
+                            SetState(ConnectionState.Reconnecting);
 
-                        Console.WriteLine(
-                            $"Selected sensor: {currentSensor}");
+                            if (cancellationToken.WaitHandle
+                                .WaitOne(ReconnectInterval))
+                                break;
 
-                        Console.WriteLine();
-
-                        lastSensor = currentSensor;
-                        lastCpu = currentCpu;
+                            continue;
+                        }
                     }
 
-                    _cooler.SendTemperature(temperature.Value);
+                    if (cancellationToken.IsCancellationRequested)
+                        break;
 
-                    Console.WriteLine(
-                        $"CPU: {temperature.Value:F1} C");
-                }
-                else
-                {
-                    Console.WriteLine("Temperature unavailable.");
-                }
+                    float? temperature =
+                        _temperatureService.GetCpuTemperature();
 
-                if (cancellationToken.WaitHandle.WaitOne(1000))
-                    break;
+                    if (temperature.HasValue)
+                    {
+                        string? currentSensor =
+                            _temperatureService.SelectedSensorName;
+
+                        string? currentCpu =
+                            _temperatureService.CpuName;
+
+                        if (currentSensor != lastSensor ||
+                            currentCpu != lastCpu)
+                        {
+                            Console.WriteLine(
+                                $"Processor: {currentCpu}");
+
+                            Console.WriteLine(
+                                $"Selected sensor: {currentSensor}");
+
+                            lastSensor = currentSensor;
+                            lastCpu = currentCpu;
+                        }
+
+                        try
+                        {
+                            _cooler!.SendTemperature(
+                                temperature.Value);
+
+                            Console.WriteLine(
+                                $"CPU: {temperature.Value:F1} C");
+                        }
+                        catch (Exception ex) when (
+                            ex is IOException or
+                            TimeoutException or
+                            ObjectDisposedException or
+                            UnauthorizedAccessException)
+                        {
+                            Console.WriteLine(
+                                $"USB communication failed: {ex.Message}");
+
+                            Disconnect();
+
+                            SetState(ConnectionState.Reconnecting);
+
+                            if (cancellationToken.WaitHandle
+                                .WaitOne(ReconnectInterval))
+                                break;
+
+                            continue;
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine(
+                            "Temperature unavailable.");
+                    }
+
+                    if (cancellationToken.WaitHandle
+                        .WaitOne(UpdateInterval))
+                        break;
+                }
             }
+            finally
+            {
+                Disconnect();
+
+                SetState(ConnectionState.Stopped);
+            }
+        }
+
+        private bool TryConnect()
+        {
+            if (State == ConnectionState.Disconnected)
+            {
+                SetState(ConnectionState.Connecting);
+            }
+
+            try
+            {
+                _cooler = _deviceManager.ConnectFirst(
+                    _includeExperimental);
+
+                if (_cooler == null)
+                {
+                    Console.WriteLine(
+                        "No compatible cooler available.");
+
+                    return false;
+                }
+
+                Console.WriteLine(
+                    $"{_cooler.DeviceName} connected!");
+
+                SetState(ConnectionState.Connected);
+
+                return true;
+            }
+            catch (Exception ex) when (
+                ex is IOException or
+                TimeoutException or
+                ObjectDisposedException or
+                UnauthorizedAccessException)
+            {
+                Console.WriteLine(
+                    $"Connection failed: {ex.Message}");
+
+                Disconnect();
+
+                return false;
+            }
+        }
+
+        private void Disconnect()
+        {
+            var cooler = _cooler;
+            _cooler = null;
+
+            try
+            {
+                cooler?.Dispose();
+            }
+            catch (Exception ex) when (
+                ex is IOException or
+                TimeoutException or
+                ObjectDisposedException or
+                UnauthorizedAccessException)
+            {
+                Console.WriteLine(
+                    $"Device cleanup failed: {ex.Message}");
+            }
+        }
+
+        private void SetState(ConnectionState state)
+        {
+            if (State == state)
+                return;
+
+            State = state;
+
+            Console.WriteLine(
+                $"Connection state: {State}");
         }
     }
 }
