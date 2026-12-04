@@ -13,10 +13,15 @@ namespace ThermoLink.Services
                 PropertyNameCaseInsensitive = true
             };
 
-        public string AppDirectory { get; } = Path.Combine(
-            Environment.GetFolderPath(
-                Environment.SpecialFolder.LocalApplicationData),
-            "ThermoLink");
+        public string AppDirectory { get; }
+
+        public SettingsService(string? appDirectory = null)
+        {
+            AppDirectory = appDirectory ?? Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),
+                "ThermoLink");
+        }
 
         public string SettingsPath =>
             Path.Combine(AppDirectory, "appsettings.json");
