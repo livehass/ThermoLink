@@ -21,6 +21,9 @@ namespace ThermoLink.Services
             Console.WriteLine("Press Ctrl+C to stop.");
             Console.WriteLine();
 
+            string? lastSensor = null;
+            string? lastCpu = null;
+
             while (!cancellationToken.IsCancellationRequested)
             {
                 float? temperature =
@@ -28,6 +31,27 @@ namespace ThermoLink.Services
 
                 if (temperature.HasValue)
                 {
+                    string? currentSensor =
+                        _temperatureService.SelectedSensorName;
+
+                    string? currentCpu =
+                        _temperatureService.CpuName;
+
+                    if (currentSensor != lastSensor ||
+                        currentCpu != lastCpu)
+                    {
+                        Console.WriteLine(
+                            $"Processor: {currentCpu}");
+
+                        Console.WriteLine(
+                            $"Selected sensor: {currentSensor}");
+
+                        Console.WriteLine();
+
+                        lastSensor = currentSensor;
+                        lastCpu = currentCpu;
+                    }
+
                     _cooler.SendTemperature(temperature.Value);
 
                     Console.WriteLine(
@@ -35,8 +59,7 @@ namespace ThermoLink.Services
                 }
                 else
                 {
-                    Console.WriteLine(
-                        "Temperature unavailable.");
+                    Console.WriteLine("Temperature unavailable.");
                 }
 
                 if (cancellationToken.WaitHandle.WaitOne(1000))
