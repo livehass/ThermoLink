@@ -268,3 +268,12 @@ Thanks to the open-source projects [HidSharp](https://github.com/IntergatedCircu
 ThermoLink is licensed under the [Apache License 2.0](LICENSE.txt).
 
 This project is independent and is not affiliated with the cooler manufacturers mentioned above.
+
+### Get involved
+
+- [Good First Issues](https://github.com/livehass/ThermoLink/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+- [Help Wanted](https://github.com/livehass/ThermoLink/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+- [All Open Issues](https://github.com/livehass/ThermoLink/issues)
+
+New contributors are welcome!
+
