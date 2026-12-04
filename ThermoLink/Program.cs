@@ -105,13 +105,22 @@ namespace ThermoLink
 
                 Console.WriteLine();
 
+                Console.TreatControlCAsInput = false;
+
                 using var cancellation =
                     new CancellationTokenSource();
 
                 ConsoleCancelEventHandler cancelHandler = (_, e) =>
                 {
                     e.Cancel = true;
-                    cancellation.Cancel();
+
+                    if (!cancellation.IsCancellationRequested)
+                    {
+                        Console.WriteLine();
+                        Console.WriteLine("Shutdown requested...");
+
+                        cancellation.Cancel();
+                    }
                 };
 
                 Console.CancelKeyPress += cancelHandler;
