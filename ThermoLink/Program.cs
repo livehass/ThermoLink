@@ -9,7 +9,7 @@ namespace ThermoLink
         static int Main(string[] args)
         {
             Console.WriteLine("ThermoLink");
-            Console.WriteLine("Version 0.0.7");
+            Console.WriteLine("Version 0.0.8");
             Console.WriteLine();
 
             using var identity = WindowsIdentity.GetCurrent();
