@@ -1,33 +1,32 @@
-﻿using ThermoLink.Interfaces;
+﻿
+using Serilog;
+using ThermoLink.Interfaces;
 using ThermoLink.Models;
 
 namespace ThermoLink.Services
 {
     internal class MonitorService
     {
-        private const int UpdateInterval = 1000;
-        private const int ReconnectInterval = 3000;
-
+        private readonly AppSettings _settings;
         private readonly TemperatureService _temperatureService;
         private readonly DeviceManager _deviceManager;
         private readonly bool _includeExperimental;
 
-        private readonly string? _selectedModel;
         private ICoolerDisplay? _cooler;
 
         public ConnectionState State { get; private set; }
             = ConnectionState.Disconnected;
 
         public MonitorService(
-             TemperatureService temperatureService,
-             DeviceManager deviceManager,
-             bool includeExperimental = false,
-             string? selectedModel = null)
+            TemperatureService temperatureService,
+            DeviceManager deviceManager,
+            AppSettings settings,
+            bool includeExperimental = false)
         {
             _temperatureService = temperatureService;
             _deviceManager = deviceManager;
+            _settings = settings;
             _includeExperimental = includeExperimental;
-            _selectedModel = selectedModel;
         }
 
         public void Run(CancellationToken cancellationToken)
@@ -50,7 +49,7 @@ namespace ThermoLink.Services
                             SetState(ConnectionState.Reconnecting);
 
                             if (cancellationToken.WaitHandle
-                                .WaitOne(ReconnectInterval))
+                                .WaitOne(_settings.ReconnectIntervalMs))
                                 break;
 
                             continue;
@@ -80,6 +79,11 @@ namespace ThermoLink.Services
                             Console.WriteLine(
                                 $"Selected sensor: {currentSensor}");
 
+                            Log.Information(
+                                "Processor: {Processor}; Sensor: {Sensor}",
+                                currentCpu,
+                                currentSensor);
+
                             lastSensor = currentSensor;
                             lastCpu = currentCpu;
                         }
@@ -101,12 +105,16 @@ namespace ThermoLink.Services
                             Console.WriteLine(
                                 $"USB communication failed: {ex.Message}");
 
+                            Log.Warning(
+                                ex,
+                                "USB communication failed");
+
                             Disconnect();
 
                             SetState(ConnectionState.Reconnecting);
 
                             if (cancellationToken.WaitHandle
-                                .WaitOne(ReconnectInterval))
+                                .WaitOne(_settings.ReconnectIntervalMs))
                                 break;
 
                             continue;
@@ -119,7 +127,7 @@ namespace ThermoLink.Services
                     }
 
                     if (cancellationToken.WaitHandle
-                        .WaitOne(UpdateInterval))
+                        .WaitOne(_settings.UpdateIntervalMs))
                         break;
                 }
             }
@@ -154,9 +162,13 @@ namespace ThermoLink.Services
                 Console.WriteLine(
                     $"{_cooler.DeviceName} connected!");
 
-                    PrintDeviceInformation();
+                Log.Information(
+                    "Device connected: {DeviceName}",
+                    _cooler.DeviceName);
 
-                    SetState(ConnectionState.Connected);
+                PrintDeviceInformation();
+
+                SetState(ConnectionState.Connected);
 
                 return true;
             }
@@ -168,6 +180,10 @@ namespace ThermoLink.Services
             {
                 Console.WriteLine(
                     $"Connection failed: {ex.Message}");
+
+                Log.Warning(
+                    ex,
+                    "Device connection failed");
 
                 Disconnect();
 
@@ -182,7 +198,7 @@ namespace ThermoLink.Services
 
             var identification = DeviceIdentifier.Identify(
                 info,
-                _selectedModel);
+                _settings.SelectedModel);
 
             var profile = identification.Profile;
 
@@ -233,6 +249,12 @@ namespace ThermoLink.Services
                 }
             }
 
+            Log.Information(
+                "Cooler profile: {Profile}; Identification: {Source}; USB ID: {UsbId}",
+                profile?.DisplayName ?? "Unknown model",
+                identification.Source,
+                $"{info.VendorId:X4}:{info.ProductId:X4}");
+
             Console.WriteLine("==========================");
             Console.WriteLine();
         }
@@ -254,6 +276,10 @@ namespace ThermoLink.Services
             {
                 Console.WriteLine(
                     $"Device cleanup failed: {ex.Message}");
+
+                Log.Warning(
+                    ex,
+                    "Device cleanup failed");
             }
         }
 
@@ -262,10 +288,17 @@ namespace ThermoLink.Services
             if (State == state)
                 return;
 
+            var previousState = State;
+
             State = state;
 
             Console.WriteLine(
                 $"Connection state: {State}");
+
+            Log.Information(
+                "Connection state changed from {PreviousState} to {CurrentState}",
+                previousState,
+                State);
         }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using System.Security.Principal;
 using System.Text;
+using Serilog;
+using ThermoLink.Models;
 using ThermoLink.Services;
 
 namespace ThermoLink
@@ -24,10 +26,8 @@ namespace ThermoLink
 
             var principal = new WindowsPrincipal(identity);
 
-            bool isAdmin = principal.IsInRole(
-                WindowsBuiltInRole.Administrator);
-
-            if (!isAdmin)
+            if (!principal.IsInRole(
+                WindowsBuiltInRole.Administrator))
             {
                 Console.WriteLine(
                     "Administrator privileges are required.");
@@ -35,67 +35,128 @@ namespace ThermoLink
                 return 1;
             }
 
-            bool experimental = args.Contains(
-                "--experimental",
-                StringComparer.OrdinalIgnoreCase);
-
-            string? modelArgument = args.FirstOrDefault(arg =>
-                arg.StartsWith(
-                    "--model=",
-                    StringComparison.OrdinalIgnoreCase));
-
-            string? selectedModel =
-                modelArgument?.Substring("--model=".Length);
-
-            if (selectedModel != null &&
-                DeviceRegistry.FindById(selectedModel) == null)
-            {
-                Console.WriteLine(
-                    $"Unknown cooler profile: {selectedModel}");
-
-                return 1;
-            }
-
-            using var cancellation =
-                new CancellationTokenSource();
-
-            ConsoleCancelEventHandler cancelHandler = (_, e) =>
-            {
-                e.Cancel = true;
-                cancellation.Cancel();
-            };
-
-            Console.CancelKeyPress += cancelHandler;
-
             try
             {
-                var deviceManager = new DeviceManager();
+                var settingsService = new SettingsService();
 
-                using var temperatureService =
-                    new TemperatureService();
+                LoggingService.Initialize(
+                    settingsService.LogsDirectory);
 
-                var monitorService = new MonitorService(
-                    temperatureService,
-                    deviceManager,
-                    experimental,
-                    selectedModel);
+                bool experimental = args.Contains(
+                    "--experimental",
+                    StringComparer.OrdinalIgnoreCase);
 
-                monitorService.Run(cancellation.Token);
+                bool resetSettings = args.Contains(
+                    "--reset-settings",
+                    StringComparer.OrdinalIgnoreCase);
+
+                AppSettings settings = resetSettings
+                    ? new AppSettings()
+                    : settingsService.Load();
+
+                AppSettings originalSettings = settings;
+
+                string? modelArgument = args.FirstOrDefault(arg =>
+                    arg.StartsWith(
+                        "--model=",
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (modelArgument != null)
+                {
+                    string selectedModel = modelArgument
+                        .Substring("--model=".Length)
+                        .Trim();
+
+                    settings = settings with
+                    {
+                        SelectedModel = selectedModel.Equals(
+                            "auto",
+                            StringComparison.OrdinalIgnoreCase)
+                            ? null
+                            : selectedModel
+                    };
+                }
+
+                SettingsService.Validate(settings);
+
+                if (resetSettings ||
+                    !File.Exists(settingsService.SettingsPath) ||
+                    settings != originalSettings)
+                {
+                    settingsService.Save(settings);
+                }
+
+                Log.Information(
+                    "ThermoLink {Version} started with profile {Profile}",
+                    version,
+                    settings.SelectedModel ?? "auto");
 
                 Console.WriteLine(
-                    "ThermoLink stopped successfully.");
+                    $"Settings: {settingsService.SettingsPath}");
 
-                return 0;
+                Console.WriteLine(
+                    $"Selected model: {settings.SelectedModel ?? "auto"}");
+
+                Console.WriteLine(
+                    $"Update interval: {settings.UpdateIntervalMs} ms");
+
+                Console.WriteLine(
+                    $"Reconnect interval: {settings.ReconnectIntervalMs} ms");
+
+                Console.WriteLine();
+
+                using var cancellation =
+                    new CancellationTokenSource();
+
+                ConsoleCancelEventHandler cancelHandler = (_, e) =>
+                {
+                    e.Cancel = true;
+                    cancellation.Cancel();
+                };
+
+                Console.CancelKeyPress += cancelHandler;
+
+                try
+                {
+                    var deviceManager = new DeviceManager();
+
+                    using var temperatureService =
+                        new TemperatureService();
+
+                    var monitorService = new MonitorService(
+                        temperatureService,
+                        deviceManager,
+                        settings,
+                        experimental);
+
+                    monitorService.Run(cancellation.Token);
+
+                    Console.WriteLine(
+                        "ThermoLink stopped successfully.");
+
+                    Log.Information(
+                        "ThermoLink stopped successfully");
+
+                    return 0;
+                }
+                finally
+                {
+                    Console.CancelKeyPress -= cancelHandler;
+                }
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.ToString());
+                Log.Error(
+                    ex,
+                    "ThermoLink execution failed");
+
+                Console.Error.WriteLine(ex.Message);
 
                 return 1;
             }
             finally
             {
-                Console.CancelKeyPress -= cancelHandler;
+                LoggingService.Shutdown();
             }
         }
     }
