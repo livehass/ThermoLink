@@ -26,7 +26,7 @@
 
 Originally developed for the **Husky Glacier**, ThermoLink aims to provide a lightweight, open-source alternative to vendor utilities such as `SendTemp`, with an extensible architecture for additional display controllers.
 
-The project is under active development. The current development version is **0.1.1**.
+The project is under active development. The current development version is **0.1.2**.
 
 ## Features
 
@@ -187,7 +187,7 @@ To collect code coverage:
 dotnet test .\ThermoLink.slnx --collect:"XPlat Code Coverage"
 ```
 
-These tests do not require physical cooler hardware. The local pass rate is not a measurement of code coverage; physical USB communication and recovery still require dedicated validation. Continuous integration with GitHub Actions is planned.
+These tests do not require physical cooler hardware. The local pass rate is not a measurement of code coverage; physical USB communication and recovery still require dedicated validation. Continuous integration is implemented using GitHub Actions, with automated builds, tests and code coverage reports.
 
 ## Technology stack
 
@@ -220,7 +220,7 @@ These tests do not require physical cooler hardware. The local pass rate is not 
 - [x] USB metadata and commercial cooler profiles.
 - [x] Persistent configuration and structured logging.
 - [x] Automated core service tests with xUnit.
-- [ ] GitHub Actions continuous integration and code coverage reporting.
+- [x] GitHub Actions continuous integration and code coverage reporting.
 - [ ] Automated USB failure and reconnection tests.
 - [ ] WPF graphical interface with MVVM.
 - [ ] System tray integration and startup options.
