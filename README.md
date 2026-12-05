@@ -1,6 +1,10 @@
 # ThermoLink
 
 <p align="center">
+  <b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a>
+</p>
+
+<p align="center">
   <img src="ThermoLink/assets/thermolink-logo.svg" alt="ThermoLink Logo" width="420" />
 </p>
 
