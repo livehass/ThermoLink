@@ -1,158 +1,46 @@
-﻿# Third-party notices
+# Third-party notices
 
-ThermoLink is licensed under Apache-2.0. Third-party components retain their respective licenses.
-The accompanying licenses directory contains collected upstream license and notice files.
-The following inventory is based on the published Windows x64 dependency manifest.
+ThermoLink's own source code is licensed under Apache-2.0. Third-party components retain their respective licenses, copyrights and other applicable terms. The Apache license for ThermoLink does not supersede those terms. See the accompanying `licenses/` directory for license texts and notices.
 
-REVIEW REQUIRED: verify all source links, notices and missing items before distributing binaries.
+This inventory applies to the audited Windows x64 self-contained distribution with .NET 10.0.15. Recheck the manifest and notices whenever dependencies or runtime versions change. Components obtained through NuGet are distributed without intentional modifications to their binaries.
 
-## Published dependencies
+## Components covered by MPL-2.0
 
-### Microsoft.NETCore.App.Runtime.win-x64 10.0.15
+The corresponding upstream source revisions declared by the packages are listed below. Source archives for these revisions should also accompany the binary release in `ThermoLink-ThirdParty-Sources.zip`. Recipients may obtain these sources without charge under MPL-2.0. The license texts and available upstream notices are in `licenses/`.
 
-- Authors: Microsoft
-- Copyright: © Microsoft Corporation. All rights reserved.
-- Declared license (expression): MIT
-- License information: https://licenses.nuget.org/MIT
-- Project: https://dot.net/
-- NuGet: https://www.nuget.org/packages/Microsoft.NETCore.App.Runtime.win-x64/10.0.15
-- Repository: https://github.com/dotnet/dotnet (commit 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7)
-- Collected documents: licenses/Microsoft.NETCore.App.Runtime.win-x64-10.0.15/
+| Component | Version | Corresponding source |
+| --- | --- | --- |
+| BlackSharp.Core | 1.0.7 | [Source at c70b735c6cec](https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0) |
+| DiskInfoToolkit | 1.1.2 | [Source at 25319eae5781](https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea) |
+| LibreHardwareMonitorLib | 0.9.6 | [Source at 3d331e3370ef](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/3d331e3370efb858411f19511373eff65a218701) |
+| RAMSPDToolkit-NDD | 1.4.2 | [Source at 3b47b960e083](https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce) |
 
-### Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.15
+## PawnIO modules and driver
 
-- Authors: Microsoft
-- Copyright: © Microsoft Corporation. All rights reserved.
-- Declared license (expression): MIT
-- License information: https://licenses.nuget.org/MIT
-- Project: https://dot.net/
-- NuGet: https://www.nuget.org/packages/Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.15
-- Repository: https://github.com/dotnet/dotnet (commit 8e0f8ed2312954727f8919d7d1c2f78b483b4ee7)
-- Collected documents: licenses/Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.15/
+LibreHardwareMonitor 0.9.6 includes signed modules from [PawnIO.Modules 0.1.6](https://github.com/namazso/PawnIO.Modules/releases/tag/0.1.6), as documented in its source tree. These modules are governed by their upstream LGPL license terms, included under `licenses/PawnIO.Modules-0.1.6/` and in the LibreHardwareMonitor upstream notices. Corresponding module source is available from [the 0.1.6 tag](https://github.com/namazso/PawnIO.Modules/tree/0.1.6) and should accompany the binary release in the third-party source archive. Recipients retain the modification and reverse-engineering rights provided by the applicable open-source licenses.
 
-### BlackSharp.Core 1.0.7
+The PawnIO driver installer itself is not bundled. It is downloaded separately from its official distributor when needed: https://pawnio.eu/.
 
-- Authors: BlackSharp.Core
-- Copyright: Florian K.
-- Declared license (expression): MPL-2.0
-- License information: https://licenses.nuget.org/MPL-2.0
-- Project: https://github.com/Blacktempel/BlackSharp
-- NuGet: https://www.nuget.org/packages/BlackSharp.Core/1.0.7
-- License: Mozilla Public License 2.0 (MPL-2.0).
-- Corresponding source (package-declared commit): https://github.com/Blacktempel/BlackSharp/tree/c70b735c6cec123ee8a046ac4a0bc6c606f52cf0
-- Collected documents: licenses/BlackSharp.Core-1.0.7/
+## Other components
 
-### CommunityToolkit.Mvvm 8.4.2
+| Component | Version | License / notices | Project or package |
+| --- | --- | --- | --- |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | https://github.com/CommunityToolkit/dotnet |
+| HidSharp | 2.6.4 | See original package LICENSE.txt | https://software.seekye.com/hidsharp |
+| Mono.Posix.NETStandard | 1.0.0 | See package-declared Mono license document and applicable notices | https://www.nuget.org/packages/Mono.Posix.NETStandard/1.0.0 |
+| Serilog | 4.3.0 | Apache-2.0 | https://github.com/serilog/serilog |
+| Serilog.Sinks.File | 7.0.0 | Apache-2.0 | https://github.com/serilog/serilog-sinks-file |
+| System.IO.Ports | 10.0.3 | MIT and third-party notices | https://www.nuget.org/packages/System.IO.Ports/10.0.3 |
+| System.Management | 10.0.2 | MIT and third-party notices | https://www.nuget.org/packages/System.Management/10.0.2 |
+| Microsoft.NETCore.App.Runtime.win-x64 | 10.0.15 | MIT and applicable Microsoft terms and notices | https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7 |
+| Microsoft.WindowsDesktop.App.Runtime.win-x64 | 10.0.15 | MIT and applicable Microsoft terms and notices | https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7 |
 
-- Authors: Microsoft
-- Copyright: (c) .NET Foundation and Contributors. All rights reserved.
-- Declared license (expression): MIT
-- License information: https://licenses.nuget.org/MIT
-- Project: https://github.com/CommunityToolkit/dotnet
-- NuGet: https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.2
-- Repository: https://github.com/CommunityToolkit/dotnet (commit 35dfe7b12da0e64384bfaec7ebc0883196a89f9f)
-- Collected documents: licenses/CommunityToolkit.Mvvm-8.4.2/
+The original documents in `licenses/` include upstream copyright notices and additional third-party acknowledgements. Mono.Posix.NETStandard 1.0.0 declares https://go.microsoft.com/fwlink/?linkid=869050 as its license URL; the linked Mono license document is preserved. Its package does not declare a source commit.
 
-### DiskInfoToolkit 1.1.2
+## Microsoft Windows runtime terms
 
-- Authors: DiskInfoToolkit
-- Copyright: Florian K.
-- Declared license (expression): MPL-2.0
-- License information: https://licenses.nuget.org/MPL-2.0
-- Project: https://github.com/Blacktempel/DiskInfoToolkit
-- NuGet: https://www.nuget.org/packages/DiskInfoToolkit/1.1.2
-- License: Mozilla Public License 2.0 (MPL-2.0).
-- Corresponding source (package-declared commit): https://github.com/Blacktempel/DiskInfoToolkit/tree/25319eae5781e75bcf141e844ceab2afe94d40ea
-- Collected documents: licenses/DiskInfoToolkit-1.1.2/
+Some Windows-native binaries have additional license terms. See Microsoft's [Windows .NET license information](https://github.com/dotnet/core/blob/main/license-information-windows.md), [.NET Library License](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm) and [Windows SDK license terms](https://learn.microsoft.com/en-us/legal/windows-sdk/license). Those terms are not replaced by the Apache-2.0 license of ThermoLink. The relevant documents are also included in `licenses/`.
 
-### HidSharp 2.6.4
+## Source availability
 
-- Authors: James F. Bellinger
-- Copyright: Copyright 2010-2025 James Bellinger
-- Declared license (file): LICENSE.txt
-- Project: https://software.seekye.com/hidsharp
-- NuGet: https://www.nuget.org/packages/HidSharp/2.6.4
-- Collected documents: licenses/HidSharp-2.6.4/
-
-### LibreHardwareMonitorLib 0.9.6
-
-- Authors: LibreHardwareMonitorLib
-- Copyright: LibreHardwareMonitor
-- Declared license (expression): MPL-2.0
-- License information: https://licenses.nuget.org/MPL-2.0
-- Project: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
-- NuGet: https://www.nuget.org/packages/LibreHardwareMonitorLib/0.9.6
-- License: Mozilla Public License 2.0 (MPL-2.0).
-- Corresponding source (package-declared commit): https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/3d331e3370efb858411f19511373eff65a218701
-- Collected documents: licenses/LibreHardwareMonitorLib-0.9.6/
-
-### Mono.Posix.NETStandard 1.0.0
-
-- Authors: Microsoft
-- Copyright: © Microsoft Corporation. All rights reserved.
-- License information: https://go.microsoft.com/fwlink/?linkid=869050
-- Project: https://go.microsoft.com/fwlink/?linkid=869051
-- NuGet: https://www.nuget.org/packages/Mono.Posix.NETStandard/1.0.0
-- Package-declared license document: https://go.microsoft.com/fwlink/?linkid=869050
-- Collected documents: licenses/Mono.Posix.NETStandard-1.0.0/
-
-### RAMSPDToolkit-NDD 1.4.2
-
-- Authors: RAMSPDToolkit-NDD
-- Copyright: Florian K.
-- Declared license (expression): MPL-2.0
-- License information: https://licenses.nuget.org/MPL-2.0
-- Project: https://github.com/Blacktempel/RAMSPDToolkit
-- NuGet: https://www.nuget.org/packages/RAMSPDToolkit-NDD/1.4.2
-- License: Mozilla Public License 2.0 (MPL-2.0).
-- Corresponding source (package-declared commit): https://github.com/Blacktempel/RAMSPDToolkit/tree/3b47b960e0830fef344624ad5e389675d5f0a1ce
-- Collected documents: licenses/RAMSPDToolkit-NDD-1.4.2/
-
-### Serilog 4.3.0
-
-- Authors: Serilog Contributors
-- Copyright: Copyright © Serilog Contributors
-- Declared license (expression): Apache-2.0
-- License information: https://licenses.nuget.org/Apache-2.0
-- Project: https://serilog.net/
-- NuGet: https://www.nuget.org/packages/Serilog/4.3.0
-- Repository: https://github.com/serilog/serilog (commit 726e29c5b172aa8813285be1ad8cc728fd531eab)
-- Collected documents: licenses/Serilog-4.3.0/
-
-### Serilog.Sinks.File 7.0.0
-
-- Authors: Serilog Contributors
-- Declared license (expression): Apache-2.0
-- License information: https://licenses.nuget.org/Apache-2.0
-- Project: https://github.com/serilog/serilog-sinks-file
-- NuGet: https://www.nuget.org/packages/Serilog.Sinks.File/7.0.0
-- Repository: https://github.com/serilog/serilog-sinks-file (commit 23c732a8658a0df2a5434fe69b0011800b14f0da)
-- Collected documents: licenses/Serilog.Sinks.File-7.0.0/
-
-### System.IO.Ports 10.0.3
-
-- Authors: Microsoft
-- Copyright: © Microsoft Corporation. All rights reserved.
-- Declared license (expression): MIT
-- License information: https://licenses.nuget.org/MIT
-- Project: https://dot.net/
-- NuGet: https://www.nuget.org/packages/System.IO.Ports/10.0.3
-- Repository: https://github.com/dotnet/dotnet (commit c2435c3e0f46de784341ac3ed62863ce77e117b4)
-- Collected documents: licenses/System.IO.Ports-10.0.3/
-
-### System.Management 10.0.2
-
-- Authors: Microsoft
-- Copyright: © Microsoft Corporation. All rights reserved.
-- Declared license (expression): MIT
-- License information: https://licenses.nuget.org/MIT
-- Project: https://dot.net/
-- NuGet: https://www.nuget.org/packages/System.Management/10.0.2
-- Repository: https://github.com/dotnet/dotnet (commit 44525024595742ebe09023abe709df51de65009b)
-- Collected documents: licenses/System.Management-10.0.2/
-
-## PawnIO
-
-PawnIO is an external prerequisite downloaded separately from its official distributor when necessary. It is not bundled in the application archive.
-Official project: https://pawnio.eu/
-
+The ThermoLink source code and release assets are available at https://github.com/livehass/ThermoLink. For questions about the corresponding third-party source archives or notices, open an issue at https://github.com/livehass/ThermoLink/issues.
