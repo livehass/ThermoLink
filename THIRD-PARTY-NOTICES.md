@@ -1,8 +1,7 @@
 # Third-party notices
 
 ThermoLink's own source code is licensed under Apache-2.0. Third-party components retain their respective licenses, copyrights and other applicable terms. The Apache license for ThermoLink does not supersede those terms. See the accompanying `licenses/` directory for license texts and notices.
-
-This inventory applies to the audited Windows x64 self-contained distribution with .NET 10.0.15. Recheck the manifest and notices whenever dependencies or runtime versions change. Components obtained through NuGet are distributed without intentional modifications to their binaries.
+This inventory applies to the Windows x64 framework-dependent distribution. The .NET Desktop Runtime is installed separately using Microsoft's official installer when required. Components obtained through NuGet are distributed without intentional modifications to their binaries. Recheck the manifest and notices whenever dependencies change. Components obtained through NuGet are distributed without intentional modifications to their binaries.
 
 ## Components covered by MPL-2.0
 
