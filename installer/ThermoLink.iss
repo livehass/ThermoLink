@@ -1,6 +1,6 @@
 
 #define MyAppName "ThermoLink"
-#define MyAppVersion "0.2.0-alpha.1"
+#define MyAppVersion "0.2.0-alpha.2"
 #define MyAppPublisher "ThermoLink"
 #define MyAppURL "https://github.com/livehass/ThermoLink"
 #define MyAppExeName "ThermoLink.Desktop.exe"
