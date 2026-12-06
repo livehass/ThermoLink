@@ -11,12 +11,12 @@
 		<UseWindowsForms>true</UseWindowsForms>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<ApplicationIcon>Assets\thermolink.ico</ApplicationIcon>
-		<Version>0.2.0</Version>
+		<Version>0.2.0-alpha.2</Version>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm"
-						  Version="8.4.2" />
+                          Version="8.4.2" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -26,6 +26,20 @@
 	<ItemGroup>
 		<Resource Include="Assets\thermolink-logo.png" />
 		<Resource Include="Assets\thermolink.ico" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\LICENSE.txt"
+              Link="LICENSE.txt"
+              CopyToPublishDirectory="PreserveNewest" />
+
+		<None Include="..\THIRD-PARTY-NOTICES.md"
+              Link="THIRD-PARTY-NOTICES.md"
+              CopyToPublishDirectory="PreserveNewest" />
+
+		<None Include="..\licenses\**\*"
+              Link="licenses\%(RecursiveDir)%(Filename)%(Extension)"
+              CopyToPublishDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>
